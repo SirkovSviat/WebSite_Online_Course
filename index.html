@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Agents Academy</title>
+  <style>
+    :root {
+      --bg: #060a12;
+      --bg-soft: #0a101a;
+      --panel: rgba(20, 29, 43, 0.78);
+      --panel-strong: rgba(24, 34, 50, 0.92);
+      --line: rgba(121, 142, 183, 0.18);
+      --muted: #9ca9c3;
+      --text: #f3f7ff;
+      --blue: #35a8ff;
+      --indigo: #5267ff;
+      --violet: #8e52ff;
+      --green: #5fdb8f;
+      --red: #ff526b;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 58% 6%, rgba(54, 105, 255, 0.26), transparent 34%),
+        radial-gradient(circle at 16% 18%, rgba(44, 166, 255, 0.12), transparent 24%),
+        linear-gradient(180deg, #04070d 0%, #07101b 44%, #050912 100%);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .page::before {
+      content: "";
+      position: absolute;
+      inset: 70px -120px auto auto;
+      width: 760px;
+      height: 520px;
+      background:
+        radial-gradient(circle at 30% 34%, rgba(69, 114, 255, 0.18), transparent 4%),
+        radial-gradient(circle at 72% 14%, rgba(69, 114, 255, 0.35), transparent 3%),
+        radial-gradient(circle at 86% 44%, rgba(42, 102, 220, 0.22), transparent 4%);
+      filter: blur(1px);
+      opacity: 0.86;
+      pointer-events: none;
+    }
+
+    .container {
+      width: min(1260px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      height: 75px;
+      border-bottom: 1px solid rgba(128, 145, 190, 0.18);
+      background: rgba(1, 6, 12, 0.76);
+      backdrop-filter: blur(18px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 185px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border: 1px solid #159df7;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      color: #18b7ff;
+      font-weight: 800;
+      font-size: 13px;
+      background: linear-gradient(145deg, rgba(5, 60, 111, 0.45), rgba(4, 18, 39, 0.7));
+      box-shadow: 0 0 18px rgba(30, 154, 255, 0.35) inset;
+      transform: rotate(30deg);
+    }
+
+    .logo span {
+      transform: rotate(-30deg);
+    }
+
+    .brand-name {
+      display: grid;
+      gap: 0;
+    }
+
+    .brand-name strong {
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .brand-name small {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: -2px;
+    }
+
+    .menu {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 34px;
+      color: #d4dcf2;
+      font-size: 13px;
+      flex: 1;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 46px;
+      padding: 0 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(124, 147, 255, 0.52);
+      color: #fff;
+      background: linear-gradient(135deg, #348dff, #7353ff);
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 0 28px rgba(68, 104, 255, 0.48);
+      cursor: pointer;
+    }
+
+    .btn.secondary {
+      min-height: auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #48a8ff;
+      box-shadow: none;
+      font-weight: 600;
+    }
+
+    .hero {
+      padding: 44px 0 34px;
+      border-bottom: 1px solid rgba(123, 142, 185, 0.12);
+      position: relative;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 0.96fr 1.04fr;
+      align-items: center;
+      min-height: 405px;
+      gap: 40px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      border: 1px solid rgba(63, 165, 255, 0.34);
+      border-radius: 999px;
+      padding: 0 16px;
+      color: #91ceff;
+      background: rgba(19, 53, 91, 0.28);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(42px, 4.8vw, 64px);
+      line-height: 1.03;
+      letter-spacing: -0.02em;
+    }
+
+    .gradient-text {
+      display: block;
+      background: linear-gradient(90deg, #28b8ff 0%, #575aff 48%, #a653ff 96%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .lead {
+      width: min(560px, 100%);
+      margin: 0 0 30px;
+      color: #d5def2;
+      font-size: 18px;
+    }
+
+    .hero-points {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+      margin: 0 0 30px;
+      max-width: 620px;
+    }
+
+    .point,
+    .benefit {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #eef4ff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .icon {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      color: #7c8dff;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+    }
+
+    .hero-art {
+      position: relative;
+      min-height: 390px;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 28%, #7bc5ff, #213bce 40%, rgba(13, 25, 69, 0.1) 72%);
+      box-shadow: 0 0 20px rgba(57, 115, 255, 0.55);
+    }
+
+    .orb.one {
+      width: 30px;
+      height: 30px;
+      top: 30px;
+      right: 168px;
+    }
+
+    .orb.two {
+      width: 20px;
+      height: 20px;
+      top: 62px;
+      left: 110px;
+    }
+
+    .orb.three {
+      width: 54px;
+      height: 54px;
+      left: 18px;
+      bottom: 84px;
+      filter: blur(2px);
+      opacity: 0.42;
+    }
+
+    .ai-core {
+      position: absolute;
+      width: 300px;
+      height: 215px;
+      left: 50%;
+      top: 51%;
+      transform: translate(-50%, -32%);
+      perspective: 900px;
+    }
+
+    .cube {
+      position: absolute;
+      inset: 58px 42px 0;
+      border: 1px solid rgba(44, 157, 255, 0.62);
+      border-radius: 18px;
+      background:
+        linear-gradient(150deg, rgba(21, 70, 132, 0.92), rgba(9, 20, 43, 0.98)),
+        repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(60, 170, 255, 0.08) 29px);
+      box-shadow:
+        0 0 0 1px rgba(84, 136, 255, 0.16) inset,
+        0 0 48px rgba(25, 113, 255, 0.52);
+      transform: rotateX(58deg) rotateZ(45deg);
+    }
+
+    .cube::before,
+    .cube::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgba(42, 134, 235, 0.45);
+      background: rgba(8, 17, 36, 0.84);
+    }
+
+    .cube::before {
+      width: 100%;
+      height: 64px;
+      left: -1px;
+      bottom: -66px;
+      transform-origin: top;
+      transform: rotateX(-76deg);
+      border-radius: 0 0 16px 16px;
+    }
+
+    .cube::after {
+      width: 64px;
+      height: 100%;
+      right: -66px;
+      top: -1px;
+      transform-origin: left;
+      transform: rotateY(76deg);
+      border-radius: 0 16px 16px 0;
+    }
+
+    .chip {
+      position: absolute;
+      inset: 74px 102px auto;
+      width: 92px;
+      height: 72px;
+      border: 2px solid rgba(52, 178, 255, 0.8);
+      border-radius: 18px;
+      background: radial-gradient(circle, rgba(92, 76, 255, 0.96) 0 8px, rgba(16, 149, 255, 0.3) 9px 20px, transparent 21px);
+      box-shadow: 0 0 30px rgba(42, 177, 255, 0.8);
+      transform: rotateX(58deg) rotateZ(45deg);
+    }
+
+    .brain {
+      position: absolute;
+      width: 245px;
+      height: 140px;
+      left: 50%;
+      top: -24px;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 0 22px rgba(49, 132, 255, 0.8));
+    }
+
+    .brain path,
+    .brain circle {
+      fill: none;
+      stroke: #49a8ff;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .brain .purple {
+      stroke: #8557ff;
+    }
+
+    .node-card {
+      position: absolute;
+      width: 138px;
+      min-height: 78px;
+      padding: 13px 15px;
+      border: 1px solid rgba(104, 135, 196, 0.28);
+      border-radius: 12px;
+      background: linear-gradient(150deg, rgba(32, 43, 61, 0.92), rgba(13, 21, 35, 0.82));
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.28);
+      color: #b8c6e5;
+      font-size: 10px;
+      transform: rotateY(-16deg) rotateZ(6deg);
+    }
+
+    .node-card strong {
+      display: block;
+      color: #edf4ff;
+      font-size: 11px;
+      margin-bottom: 9px;
+    }
+
+    .node-card .line {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(109, 139, 188, 0.42);
+      margin-top: 7px;
+    }
+
+    .node-card .line.short {
+      width: 62%;
+    }
+
+    .node-card.left-top {
+      left: 28px;
+      top: 94px;
+    }
+
+    .node-card.left-bottom {
+      left: 48px;
+      bottom: 60px;
+      transform: rotateY(-16deg) rotateZ(-2deg);
+    }
+
+    .node-card.right-top {
+      right: 42px;
+      top: 88px;
+      transform: rotateY(16deg) rotateZ(-8deg);
+    }
+
+    .node-card.right-bottom {
+      right: 60px;
+      bottom: 72px;
+      transform: rotateY(16deg) rotateZ(-6deg);
+    }
+
+    .network {
+      position: absolute;
+      inset: 14px 40px 16px;
+      opacity: 0.52;
+    }
+
+    section {
+      padding: 18px 0;
+      position: relative;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      text-align: center;
+      font-size: 26px;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(27, 38, 55, 0.86), rgba(11, 17, 29, 0.86));
+      min-height: 165px;
+      padding: 24px 25px;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+    }
+
+    .card h3 {
+      margin: 22px 0 8px;
+      font-size: 18px;
+      line-height: 1.15;
+    }
+
+    .card p,
+    .price p,
+    .faq-item {
+      color: #c6d0e4;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: 1fr 72px 1fr;
+      align-items: center;
+      gap: 0;
+    }
+
+    .problem-box {
+      min-height: 188px;
+      border-radius: 9px;
+      padding: 22px 30px;
+      background: rgba(13, 19, 31, 0.62);
+    }
+
+    .problem-box.red {
+      border: 1px solid rgba(255, 73, 104, 0.64);
+    }
+
+    .problem-box.green {
+      border: 1px solid rgba(84, 217, 132, 0.58);
+    }
+
+    .problem-box h3 {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .problem-box ul,
+    .price ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 7px;
+      color: #dce6f7;
+      font-size: 14px;
+    }
+
+    .problem-box li::before,
+    .price li::before {
+      content: "✓";
+      margin-right: 9px;
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .problem-box.red li::before {
+      color: var(--red);
+    }
+
+    .arrow-circle {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto;
+      border: 1px solid rgba(122, 147, 190, 0.24);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(22, 34, 50, 0.72);
+      color: #f7fbff;
+      font-size: 34px;
+      box-shadow: 0 0 32px rgba(51, 112, 183, 0.18);
+      z-index: 2;
+    }
+
+    .benefits {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .benefits .card {
+      min-height: 172px;
+      padding: 24px 18px;
+      text-align: center;
+    }
+
+    .benefits .icon {
+      margin: 0 auto;
+      width: 42px;
+      height: 42px;
+    }
+
+    .benefits .card h3 {
+      margin-top: 15px;
+      font-size: 15px;
+    }
+
+    .benefits .card p {
+      font-size: 12px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 42px;
+      position: relative;
+    }
+
+    .steps::before {
+      content: "";
+      position: absolute;
+      left: 14%;
+      right: 14%;
+      top: 34px;
+      border-top: 1px dashed rgba(149, 163, 205, 0.48);
+    }
+
+    .step {
+      position: relative;
+      min-height: 150px;
+      padding: 28px 25px 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(28, 39, 57, 0.9), rgba(12, 18, 30, 0.9));
+      text-align: center;
+    }
+
+    .step-number {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #6574b0;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .step h3 {
+      margin: 46px 0 6px;
+      font-size: 16px;
+    }
+
+    .step p {
+      color: #c8d2e6;
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .author {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 42px;
+      align-items: center;
+      padding-top: 8px;
+    }
+
+    .portrait {
+      height: 305px;
+      border-radius: 8px;
+      border: 1px solid rgba(91, 126, 182, 0.24);
+      background:
+        radial-gradient(circle at 78% 20%, rgba(40, 125, 255, 0.35), transparent 32%),
+        linear-gradient(90deg, rgba(3, 7, 14, 0.9) 0 26%, transparent 27%),
+        linear-gradient(145deg, #111925, #0b111c);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.32);
+    }
+
+    .portrait::before {
+      content: "";
+      position: absolute;
+      width: 150px;
+      height: 160px;
+      left: 150px;
+      top: 43px;
+      border-radius: 46% 46% 44% 44%;
+      background:
+        radial-gradient(circle at 50% 33%, #d7a17d 0 11px, transparent 12px),
+        linear-gradient(#20242f 0 23%, #c48a67 24% 63%, #0a0d12 64%);
+      box-shadow: 0 0 0 18px rgba(4, 6, 11, 0.7), 0 74px 0 56px #070a0f;
+    }
+
+    .portrait::after {
+      content: "";
+      position: absolute;
+      width: 190px;
+      height: 92px;
+      left: 118px;
+      bottom: 54px;
+      border-radius: 80px 80px 24px 24px;
+      background: #070a0f;
+      box-shadow: 80px 16px 0 -22px #0c1016, -62px 24px 0 -24px #0c1016;
+    }
+
+    .eyebrow {
+      color: #d6e0f4;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .author h2 {
+      margin: 0 0 13px;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .author p {
+      color: #c8d4eb;
+      font-size: 16px;
+      margin: 0 0 28px;
+      max-width: 760px;
+    }
+
+    .author-points {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .author-points .benefit {
+      align-items: flex-start;
+      font-size: 12px;
+      line-height: 1.25;
+    }
+
+    .cases {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .case-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(12, 18, 31, 0.8);
+      overflow: hidden;
+    }
+
+    .case-img {
+      height: 118px;
+      background:
+        linear-gradient(0deg, rgba(4, 9, 17, 0.66), transparent),
+        radial-gradient(circle at 78% 22%, rgba(49, 122, 255, 0.62), transparent 23%),
+        linear-gradient(135deg, #102238, #0a0f18 48%, #17273b);
+      position: relative;
+    }
+
+    .case-img::before {
+      content: "AI-АГЕНТ";
+      position: absolute;
+      left: 12px;
+      top: 9px;
+      color: #61c4ff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      border: 1px solid rgba(72, 183, 255, 0.35);
+      border-radius: 4px;
+      padding: 2px 6px;
+      background: rgba(0, 10, 20, 0.5);
+    }
+
+    .case-img::after {
+      content: "";
+      position: absolute;
+      inset: 34px 18px auto auto;
+      width: 132px;
+      height: 50px;
+      border: 1px solid rgba(78, 172, 255, 0.25);
+      border-radius: 8px;
+      background: repeating-linear-gradient(180deg, rgba(78, 172, 255, 0.28) 0 2px, transparent 2px 10px);
+      transform: skewX(-12deg);
+    }
+
+    .case-content {
+      padding: 15px 14px 16px;
+    }
+
+    .case-content h3 {
+      margin: 0 0 7px;
+      font-size: 15px;
+    }
+
+    .case-content p {
+      margin: 0 0 12px;
+      color: #c2cee4;
+      font-size: 12px;
+    }
+
+    .tech {
+      color: #39b8ff;
+      font-size: 12px;
+    }
+
+    .center-link {
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .pricing {
+      padding-top: 10px;
+    }
+
+    .price-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .price {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(29, 40, 58, 0.9), rgba(10, 16, 28, 0.92));
+      padding: 26px 32px 30px;
+      min-height: 300px;
+    }
+
+    .price.featured {
+      border-color: rgba(121, 84, 255, 0.98);
+      box-shadow: 0 0 0 1px rgba(73, 162, 255, 0.42) inset, 0 0 38px rgba(76, 77, 255, 0.18);
+      transform: translateY(-8px);
+    }
+
+    .badge {
+      position: absolute;
+      left: 50%;
+      top: -14px;
+      transform: translateX(-50%);
+      min-width: 132px;
+      text-align: center;
+      border-radius: 999px;
+      padding: 3px 14px;
+      background: linear-gradient(90deg, #396cff, #a048ff);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .price h3 {
+      margin: 0 0 4px;
+      font-size: 24px;
+    }
+
+    .amount {
+      margin: 16px 0 18px;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .price .buy {
+      width: 100%;
+      margin-top: 25px;
+      min-height: 43px;
+      background: transparent;
+      border: 1px solid rgba(113, 134, 178, 0.56);
+      color: #9fb0ff;
+      box-shadow: none;
+    }
+
+    .price.featured .buy {
+      background: linear-gradient(135deg, #34a4ff, #7354ff);
+      color: #fff;
+      border-color: rgba(122, 151, 255, 0.76);
+      box-shadow: 0 0 22px rgba(75, 102, 255, 0.42);
+    }
+
+    .guarantee {
+      text-align: center;
+      color: #c6d0e4;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 22px;
+    }
+
+    .faq-item {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 27px;
+      border: 1px solid rgba(112, 129, 169, 0.12);
+      background: linear-gradient(145deg, rgba(28, 38, 53, 0.86), rgba(12, 18, 29, 0.92));
+      border-radius: 8px;
+      color: #e0e7f6;
+      font-weight: 600;
+    }
+
+    .faq-item span:last-child {
+      font-size: 24px;
+      color: #c4cce0;
+    }
+
+    .cta {
+      margin: 2px 0 22px;
+      border: 1px solid rgba(87, 135, 255, 0.9);
+      border-radius: 8px;
+      background:
+        radial-gradient(circle at 75% 50%, rgba(91, 65, 255, 0.44), transparent 38%),
+        linear-gradient(100deg, rgba(15, 25, 43, 0.98), rgba(24, 18, 61, 0.98));
+      min-height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 24px 24px 24px 40px;
+    }
+
+    .cta h2 {
+      margin: 0;
+      font-size: 31px;
+    }
+
+    .cta p {
+      margin: 2px 0 0;
+      color: #d1d9ec;
+      font-size: 16px;
+    }
+
+    .footer {
+      border-top: 1px solid rgba(128, 145, 190, 0.16);
+      background: rgba(2, 7, 13, 0.76);
+      padding: 28px 0 32px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 0.55fr 0.55fr 0.7fr;
+      gap: 60px;
+      color: #d5deef;
+    }
+
+    .footer p,
+    .footer a {
+      color: #bac6dd;
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .footer h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+    }
+
+    .footer-links {
+      display: grid;
+      gap: 6px;
+    }
+
+    svg {
+      display: block;
+    }
+
+    .i-stroke {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @media (max-width: 1080px) {
+      .menu {
+        display: none;
+      }
+
+      .hero-grid,
+      .author {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-art {
+        min-height: 330px;
+      }
+
+      .cards,
+      .cases {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .benefits {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .steps,
+      .price-grid,
+      .faq-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .steps::before {
+        display: none;
+      }
+
+      .problem-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .arrow-circle {
+        transform: rotate(90deg);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .container {
+        width: min(100% - 28px, 1260px);
+      }
+
+      .topbar {
+        height: auto;
+        padding: 12px 0;
+      }
+
+      .nav {
+        align-items: flex-start;
+      }
+
+      .nav > .btn {
+        padding: 0 16px;
+        min-height: 40px;
+        white-space: nowrap;
+      }
+
+      .hero {
+        padding-top: 30px;
+      }
+
+      .hero-grid {
+        gap: 12px;
+      }
+
+      .hero-points,
+      .actions,
+      .author-points,
+      .footer-grid,
+      .cards,
+      .benefits,
+      .cases {
+        grid-template-columns: 1fr;
+      }
+
+      .actions,
+      .cta {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .author {
+        gap: 20px;
+      }
+
+      .portrait {
+        height: 250px;
+      }
+
+      .hero-art {
+        transform: scale(0.86);
+        transform-origin: top center;
+        min-height: 330px;
+        margin-inline: -26px;
+      }
+
+      .section-title {
+        font-size: 23px;
+      }
+
+      .cta {
+        padding: 24px;
+      }
+
+      .cta h2 {
+        font-size: 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <nav class="container nav">
+        <a class="brand" href="#">
+          <span class="logo"><span>AI</span></span>
+          <span class="brand-name">
+            <strong>AI Agents</strong>
+            <small>Academy</small>
+          </span>
+        </a>
+        <div class="menu" aria-label="Головна навігація">
+          <a href="#audience">Для кого</a>
+          <a href="#problem">Проблема</a>
+          <a href="#benefits">Що отримаєте</a>
+          <a href="#steps">Як проходить</a>
+          <a href="#author">Про автора</a>
+          <a href="#cases">Кейси</a>
+          <a href="#pricing">Пакети</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <a class="btn" href="#pricing">Купити курс</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <div class="pill">Практичний курс зі створення AI-агентів</div>
+            <h1>Створюй AI-агентів.<span class="gradient-text">Реальні проекти. Реальний результат.</span></h1>
+            <p class="lead">Покроковий курс для тих, хто хоче опанувати створення AI-агентів з нуля та вивести свої навички на новий рівень.</p>
+            <div class="hero-points">
+              <div class="point">
+                <span class="icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24"><path class="i-stroke" d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>
+                </span>
+                <span>Практика<br>з першого уроку</span>
+              </div>
+              <div class="point">
+                <span class="icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24"><path class="i-stroke" d="M12 3 20 7v6c0 4-3.1 6.8-8 8-4.9-1.2-8-4-8-8V7l8-4Z"/><path class="i-stroke" d="m8.5 12 2.2 2.2 4.8-5"/></svg>
+                </span>
+                <span>Перевірена<br>інформація</span>
+              </div>
+              <div class="point">
+                <span class="icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24"><path class="i-stroke" d="M12 3 20 7v6c0 4-3.1 6.8-8 8-4.9-1.2-8-4-8-8V7l8-4Z"/><path class="i-stroke" d="M8 12h8M12 8v8"/></svg>
+                </span>
+                <span>Підтримка<br>та спільнота</span>
+              </div>
+            </div>
+            <div class="actions">
+              <a class="btn" href="#pricing">Обрати пакет навчання <span>→</span></a>
+              <a class="btn secondary" href="#cases">Дивитись приклади робіт <span>→</span></a>
+            </div>
+          </div>
+
+          <div class="hero-art" aria-hidden="true">
+            <svg class="network" viewBox="0 0 620 430">
+              <g fill="none" stroke="#2f8cff" stroke-width="1.1" opacity=".55">
+                <path d="M312 163 C220 160 190 125 138 118"/>
+                <path d="M306 190 C218 198 198 275 148 293"/>
+                <path d="M328 160 C432 150 450 112 512 106"/>
+                <path d="M335 197 C428 206 464 274 520 286"/>
+                <path d="M315 118 v44"/>
+                <path d="M292 182 h-35 v38"/>
+                <path d="M358 181 h35 v38"/>
+              </g>
+              <g fill="#061527" stroke="#2f8cff" stroke-width="1.2">
+                <circle cx="138" cy="118" r="9"/><circle cx="148" cy="293" r="9"/><circle cx="512" cy="106" r="9"/><circle cx="520" cy="286" r="9"/>
+                <rect x="307" y="111" width="18" height="18" rx="4"/><rect x="248" y="213" width="18" height="18" rx="4"/><rect x="385" y="213" width="18" height="18" rx="4"/>
+              </g>
+            </svg>
+            <span class="orb one"></span>
+            <span class="orb two"></span>
+            <span class="orb three"></span>
+            <div class="node-card left-top">
+              <strong>Editor Plugin</strong>
+              <div class="line"></div>
+              <div class="line short"></div>
+            </div>
+            <div class="node-card left-bottom">
+              <strong>Agent</strong>
+              <div class="line"></div>
+              <div class="line short"></div>
+            </div>
+            <div class="node-card right-top">
+              <strong>AI Agent</strong>
+              <div class="line"></div>
+              <div class="line short"></div>
+            </div>
+            <div class="node-card right-bottom">
+              <strong>Decision</strong>
+              <div class="line"></div>
+              <div class="line short"></div>
+            </div>
+            <div class="ai-core">
+              <svg class="brain" viewBox="0 0 260 145">
+                <path d="M80 100c-30-4-45-20-43-43 2-22 20-35 40-31 9-18 28-27 48-20 9-6 24-6 36 2 16 0 31 11 35 28 18 4 29 20 27 37-3 23-24 35-50 31"/>
+                <path class="purple" d="M84 96c-7-11-5-25 7-33m23 48c-12-12-11-27 0-40m35 40c11-13 10-28-2-40m-54-5c15 8 32 8 47 0m-21-39c8 13 8 27 0 42m45-40c-9 10-12 21-8 33"/>
+                <path d="M65 51c18-6 33-3 44 9m66-13c-14-5-28-2-39 9m-65 31c18 8 39 7 61-5m20 2c18 8 35 5 50-7"/>
+                <circle class="purple" cx="132" cy="68" r="7"/>
+              </svg>
+              <div class="cube"></div>
+              <div class="chip"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="audience">
+        <div class="container">
+          <h2 class="section-title">Для кого цей курс</h2>
+          <div class="cards">
+            <article class="card">
+              <span class="icon"><svg width="40" height="40" viewBox="0 0 24 24"><path class="i-stroke" d="m8 18-6-6 6-6M16 6l6 6-6 6M14 4l-4 16"/></svg></span>
+              <h3>Програмісти</h3>
+              <p>Хочете автоматизувати процеси та створювати інтелектуальні продукти.</p>
+            </article>
+            <article class="card">
+              <span class="icon"><svg width="40" height="40" viewBox="0 0 24 24"><path class="i-stroke" d="M4.5 16.5 3 21l4.5-1.5L19 8l-3-3L4.5 16.5Z"/><path class="i-stroke" d="M14 6 18 2l4 4-4 4M9 15l-3-3"/></svg></span>
+              <h3>Початківці в AI</h3>
+              <p>Починаєте з нуля і хочете швидко розібратися в створенні AI-агентів.</p>
+            </article>
+            <article class="card">
+              <span class="icon"><svg width="40" height="40" viewBox="0 0 24 24"><path class="i-stroke" d="M4 7h16v13H4zM9 7V5h6v2M4 12h16"/></svg></span>
+              <h3>Підприємці</h3>
+              <p>Шукаєте нові інструменти для бізнесу та підвищення ефективності.</p>
+            </article>
+            <article class="card">
+              <span class="icon"><svg width="40" height="40" viewBox="0 0 24 24"><path class="i-stroke" d="m4 20 7-7M14 4l6 6M13 5l6 6M15 3l6 6M5 9l2 2M8 6l2 2M18 15l2 2M15 18l2 2"/></svg></span>
+              <h3>Ті, хто шукає нове</h3>
+              <p>Хочете освоїти перспективний напрямок та побудувати кар'єру в AI.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="problem">
+        <div class="container">
+          <h2 class="section-title">Яку проблему вирішує курс</h2>
+          <div class="problem-grid">
+            <div class="problem-box red">
+              <h3><span class="icon"><svg width="34" height="34" viewBox="0 0 24 24"><circle class="i-stroke" cx="12" cy="12" r="9"/><path class="i-stroke" d="m8 8 8 8M16 8l-8 8"/></svg></span>Без курсу</h3>
+              <ul>
+                <li>Немає розуміння, з чого почати</li>
+                <li>Розпорошення по інформації</li>
+                <li>Ненадійні джерела та застарілі дані</li>
+                <li>Багато проб і помилок</li>
+                <li>Втрата часу та мотивації</li>
+              </ul>
+            </div>
+            <div class="arrow-circle">→</div>
+            <div class="problem-box green">
+              <h3><span class="icon"><svg width="34" height="34" viewBox="0 0 24 24"><circle class="i-stroke" cx="12" cy="12" r="9"/><path class="i-stroke" d="m7 12 3 3 7-7"/></svg></span>З курсом</h3>
+              <ul>
+                <li>Чіткий покроковий план</li>
+                <li>Тільки актуальна та перевірена інформація</li>
+                <li>Практика на реальних прикладах</li>
+                <li>Економія часу та швидкий прогрес</li>
+                <li>Впевненість у результаті</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="benefits">
+        <div class="container">
+          <h2 class="section-title">Що отримаєте після курсу</h2>
+          <div class="cards benefits">
+            <article class="card"><span class="icon"><svg width="42" height="42" viewBox="0 0 24 24"><circle class="i-stroke" cx="12" cy="12" r="10"/><path class="i-stroke" d="m10 8 6 4-6 4Z"/></svg></span><h3>Структуровані уроки</h3><p>Чітка послідовність від простого до складного</p></article>
+            <article class="card"><span class="icon"><svg width="42" height="42" viewBox="0 0 24 24"><path class="i-stroke" d="m8 18-6-6 6-6M16 6l6 6-6 6M14 4l-4 16"/></svg></span><h3>Практичні проєкти</h3><p>Реальні AI-агенти для портфоліо</p></article>
+            <article class="card"><span class="icon"><svg width="42" height="42" viewBox="0 0 24 24"><path class="i-stroke" d="M12 3 20 7v6c0 4-3.1 6.8-8 8-4.9-1.2-8-4-8-8V7l8-4Z"/></svg></span><h3>Перевірені інструменти</h3><p>Актуальні технології та підходи</p></article>
+            <article class="card"><span class="icon"><svg width="42" height="42" viewBox="0 0 24 24"><path class="i-stroke" d="m13 2-9 13h8l-1 7 9-13h-8l1-7Z"/></svg></span><h3>Швидкий результат</h3><p>Створюйте ефективних AI-агентів у найкоротші терміни</p></article>
+            <article class="card"><span class="icon"><svg width="42" height="42" viewBox="0 0 24 24"><path class="i-stroke" d="M16 21v-2a4 4 0 0 0-8 0v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M2 21v-2a4 4 0 0 1 3-3.87M8 3.13a4 4 0 0 0 0 7.75"/></svg></span><h3>Підтримка спільноти</h3><p>Спілкування, допомога та обмін досвідом</p></article>
+            <article class="card"><span class="icon"><svg width="42" height="42" viewBox="0 0 24 24"><path class="i-stroke" d="M4 4h16v16H4zM8 8h4M8 12h8M8 16h5M18 6v4h-4"/></svg></span><h3>Сертифікат</h3><p>Підтвердження ваших навичок після курсу</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section id="steps">
+        <div class="container">
+          <h2 class="section-title">Як проходить навчання</h2>
+          <div class="steps">
+            <article class="step"><span class="step-number">1</span><span class="icon"><svg width="40" height="40" viewBox="0 0 24 24"><path class="i-stroke" d="M4 19.5V5a2 2 0 0 1 2-2h5v16H6a2 2 0 0 0-2 2M20 19.5V5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2"/></svg></span><h3>Дивитесь уроки</h3><p>Короткі та зрозумілі відео з практичними прикладами.</p></article>
+            <article class="step"><span class="step-number">2</span><span class="icon"><svg width="40" height="40" viewBox="0 0 24 24"><path class="i-stroke" d="m8 18-6-6 6-6M16 6l6 6-6 6M14 4l-4 16"/></svg></span><h3>Виконуєте завдання</h3><p>Практика на реальних кейсах та проектах.</p></article>
+            <article class="step"><span class="step-number">3</span><span class="icon"><svg width="40" height="40" viewBox="0 0 24 24"><path class="i-stroke" d="M4 20V10M10 20V4M16 20v-8M22 20V7M2 20h22"/></svg></span><h3>Створюєте AI-агентів</h3><p>Будуєте власні рішення та автоматизації.</p></article>
+            <article class="step"><span class="step-number">4</span><span class="icon"><svg width="40" height="40" viewBox="0 0 24 24"><path class="i-stroke" d="M4.5 16.5 3 21l4.5-1.5L19 8l-3-3L4.5 16.5Z"/><path class="i-stroke" d="M14 6 18 2l4 4-4 4"/></svg></span><h3>Отримуєте результат</h3><p>Готові AI-агенти та нові кар'єрні можливості.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section id="author">
+        <div class="container author">
+          <div class="portrait" aria-label="Фото автора"></div>
+          <div>
+            <div class="eyebrow">Про автора</div>
+            <h2>Я — практикуючий AI-спеціаліст</h2>
+            <p>Працюю в цій сфері відносно давно та створив десятки AI-агентів для різних задач — від автоматизації бізнес-процесів до складних інтелектуальних систем. Усі знання в курсі базуються на моєму реальному досвіді та практиці.</p>
+            <div class="author-points">
+              <div class="benefit"><span class="icon"><svg width="28" height="28" viewBox="0 0 24 24"><path class="i-stroke" d="M12 3 20 7v6c0 4-3.1 6.8-8 8-4.9-1.2-8-4-8-8V7l8-4Z"/></svg></span><span>Реальний практичний досвід</span></div>
+              <div class="benefit"><span class="icon"><svg width="28" height="28" viewBox="0 0 24 24"><path class="i-stroke" d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg></span><span>Десятки успішних проєктів</span></div>
+              <div class="benefit"><span class="icon"><svg width="28" height="28" viewBox="0 0 24 24"><path class="i-stroke" d="m13 2-9 13h8l-1 7 9-13h-8l1-7Z"/></svg></span><span>Постійно тестую нові інструменти</span></div>
+              <div class="benefit"><span class="icon"><svg width="28" height="28" viewBox="0 0 24 24"><circle class="i-stroke" cx="12" cy="12" r="9"/><circle class="i-stroke" cx="12" cy="12" r="3"/></svg></span><span>Ділюсь тим, що дійсно працює</span></div>
+            </div>
+            <a class="btn secondary" href="#">Дивитись більше про мене в Instagram <span>→</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section id="cases">
+        <div class="container">
+          <h2 class="section-title">Приклади робіт / кейси</h2>
+          <div class="cards cases">
+            <article class="case-card"><div class="case-img"></div><div class="case-content"><h3>Асистент для підтримки клієнтів</h3><p>Автоматизує відповіді на запити та інтегрується з CRM.</p><div class="tech">Технології: OpenAI, Python, API</div></div></article>
+            <article class="case-card"><div class="case-img"></div><div class="case-content"><h3>Агент для аналізу даних</h3><p>Збирає, обробляє та формує звіти з різних джерел.</p><div class="tech">Технології: LangChain, Python, SQL</div></div></article>
+            <article class="case-card"><div class="case-img"></div><div class="case-content"><h3>Агент для генерації контенту</h3><p>Створює контент-плани, пости та ідеї для соцмереж.</p><div class="tech">Технології: GPT-4, Python, Notion API</div></div></article>
+            <article class="case-card"><div class="case-img"></div><div class="case-content"><h3>Автоматизація бізнес-процесів</h3><p>Оптимізує рутинні задачі та економить час команди.</p><div class="tech">Технології: Make, OpenAI, Slack</div></div></article>
+          </div>
+          <div class="center-link"><a class="btn secondary" href="#">Більше кейсів в Instagram <span>→</span></a></div>
+        </div>
+      </section>
+
+      <section id="pricing" class="pricing">
+        <div class="container">
+          <h2 class="section-title">Пакети навчання</h2>
+          <div class="price-grid">
+            <article class="price">
+              <h3>Базовий</h3>
+              <p>Для тих, хто починає з нуля</p>
+              <div class="amount">$199</div>
+              <ul>
+                <li>Доступ до всіх уроків</li>
+                <li>Практичні завдання</li>
+                <li>Підтримка в чаті</li>
+                <li>Сертифікат після курсу</li>
+              </ul>
+              <a class="btn buy" href="#">Купити зараз</a>
+            </article>
+            <article class="price featured">
+              <div class="badge">ПОПУЛЯРНИЙ</div>
+              <h3>Advanced</h3>
+              <p>Для тих, хто хоче більше практики</p>
+              <div class="amount">$399</div>
+              <ul>
+                <li>Все з пакету «Базовий»</li>
+                <li>Додаткові складні проєкти</li>
+                <li>Пріоритетна підтримка</li>
+                <li>Розбір ваших проєктів</li>
+              </ul>
+              <a class="btn buy" href="#">Купити зараз</a>
+            </article>
+            <article class="price">
+              <h3>Бізнес</h3>
+              <p>Для бізнесу та команд</p>
+              <div class="amount">$699</div>
+              <ul>
+                <li>Все з пакету «Advanced»</li>
+                <li>Індивідуальні консультації</li>
+                <li>Допомога з вашими задачами</li>
+                <li>Командний доступ</li>
+              </ul>
+              <a class="btn buy" href="#">Купити зараз</a>
+            </article>
+          </div>
+          <div class="guarantee">◎ 30-денна гарантія повернення коштів</div>
+        </div>
+      </section>
+
+      <section id="faq">
+        <div class="container">
+          <h2 class="section-title">Поширені запитання</h2>
+          <div class="faq-grid">
+            <div class="faq-item"><span>Чи потрібні знання програмування?</span><span>+</span></div>
+            <div class="faq-item"><span>Які інструменти використовуються?</span><span>+</span></div>
+            <div class="faq-item"><span>Скільки часу потрібно на навчання?</span><span>+</span></div>
+            <div class="faq-item"><span>Чи підходить курс для бізнесу?</span><span>+</span></div>
+            <div class="faq-item"><span>Чи буде підтримка після курсу?</span><span>+</span></div>
+            <div class="faq-item"><span>Чи повертаються кошти?</span><span>+</span></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="container">
+        <section class="cta">
+          <div>
+            <h2>Готові створювати AI-агентів?</h2>
+            <p>Обирайте пакет та починайте свій шлях у світі AI вже сьогодні.</p>
+          </div>
+          <a class="btn" href="#pricing">Обрати пакет навчання <span>→</span></a>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-grid">
+        <div>
+          <a class="brand" href="#">
+            <span class="logo"><span>AI</span></span>
+            <span class="brand-name">
+              <strong>AI Agents</strong>
+              <small>Academy</small>
+            </span>
+          </a>
+          <p style="margin-top: 16px; max-width: 300px;">Практичний курс зі створення AI-агентів для тих, хто хоче результат.</p>
+        </div>
+        <div>
+          <h4>Навігація</h4>
+          <div class="footer-links"><a href="#audience">Для кого</a><a href="#problem">Проблема</a><a href="#benefits">Що отримаєте</a><a href="#steps">Як проходить</a></div>
+        </div>
+        <div>
+          <h4>&nbsp;</h4>
+          <div class="footer-links"><a href="#author">Про автора</a><a href="#cases">Кейси</a><a href="#pricing">Пакети</a><a href="#faq">FAQ</a></div>
+        </div>
+        <div>
+          <h4>Контакти</h4>
+          <div class="footer-links"><a href="#">▣ Instagram</a><a href="#">✉ Email</a></div>
+          <p style="margin-top: 28px;">© 2024 AI Agents Academy<br>Усі права захищені.</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
